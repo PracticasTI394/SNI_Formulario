@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de reportes de Tickets SNI</title>
+    
+    <!-- Scripts de Firebase: SDK versión 9 (Compatibilidad) para base de datos en tiempo real -->
+    <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-firestore-compat.js"></script>
+    
+    <!-- Font Awesome: Librería de iconos para los botones y mensajes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- VARIABLES DE DISEÑO --- */
+        :root {
+            --primary: #3b82f6; /* Color azul principal */
+            --bg: #f9fafb;      /* Color de fondo gris muy claro */
+            --text: #1f2937;    /* Color de texto gris oscuro */
+            --border: #d1d5db;  /* Color de bordes de los inputs */
+        }
+
+        /* --- ESTILOS GENERALES --- */
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 40px 20px;
+        }
+
+        /* --- CONTENEDOR DEL FORMULARIO --- */
+        .container {
+            max-width: 800px; /* Ancho máximo centrado */
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); /* Sombra suave */
+            border-top: 5px solid var(--primary); /* Línea azul decorativa arriba */
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        /* --- GRID (SISTEMA DE COLUMNAS) --- */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* Divide en 2 columnas iguales */
+            gap: 20px;
+        }
+
+        /* Clase para que un input ocupe las dos columnas (ancho total) */
+        .full-width {
+            grid-column: span 2;
+        }
+
+        /* --- RESPONSIVE (MÓVIL) --- */
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; } /* En móvil todo es 1 columna */
+            .full-width { grid-column: span 1; }
+            .btn-submit { padding: 18px; font-size: 18px; }
+        }
+
+        /* --- ELEMENTOS DEL FORMULARIO --- */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 13px;
+            color: #4b5563;
+        }
+
+        .form-group input, 
+        .form-group select {
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        /* --- BOTÓN DE ENVIAR --- */
+        .btn-submit {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+        }
+
+        .btn-submit:hover {
+            background: #2563eb; /* Oscurece el azul al pasar el mouse */
+            transform: translateY(-2px); /* Efecto de levante */
+        }
+
+        /* --- MENSAJE DE ÉXITO --- */
+        #success-msg {
+            display: none; /* Oculto por defecto */
+            background: #dcfce7;
+            color: #166534;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Banner de éxito (se muestra vía JS) -->
+        <div id="success-msg"><i class="fas fa-check-circle"></i> ¡Reporte enviado con éxito!</div>
+
+        <div class="form-header">
+            <h2>Reporte de Tickets</h2>
+            <p>Ingresa los detalles del reporte a continuación.</p>
+        </div>
+
+        <!-- FORMULARIO PRINCIPAL -->
+        <form id="reportForm">
+            <div class="form-grid">
+                
+                <!-- Selector de Departamentos -->
+                <div class="form-group">
+                    <label>Departamento</label>
+                    <select id="departamento" required>
+                        <option value="" disabled selected>Selecciona un área...</option>
+                        <option value="Ti">TI</option>
+                        <option value="Contabilidad">Contabilidad</option>
+                        <option value="Facturación">Facturación</option>
+                        <option value="Compras">Compras</option>
+                        <option value="Crédito y cobranza">Crédito y cobranza</option>
+                        <option value="Logística">Logística</option>
+                        <option value="Almacén">Almacén</option>
+                        <option value="Seguridad e higiene">Seguridad e higiene</option>
+                        <option value="Calidad">Calidad</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="Servicio al cliente">Servicio al cliente</option>
+                        <option value="Ventas">Ventas</option>
+                        <option value="RH">RH</option>
+                    </select>
+                </div>
+
+                <!-- Selector de Personal -->
+                <div class="form-group">
+                    <label>Dirigido a:</label>
+                    <select id="quien_atendio" required>
+                        <option value="" disabled selected>Dirigido a:</option>
+                        <option value="Jaime">Jaime</option>
+                        <option value="Susy">Susy</option>
+                        <option value="Francisco">Francisco</option>
+                    </select>
+                </div>
+
+                <!-- Input de texto para descripción del problema -->
+                <div class="form-group full-width">
+                    <label>Problema</label>
+                    <input type="text" id="problema" placeholder="Describe brevemente el problema reportado" required>
+                </div>
+
+                <!-- Input de hora de inicio -->
+                <div class="form-group full-width">
+                    <label>Hora de Inicio</label>
+                    <input type="time" id="hora_inicio" required>
+                </div>
+
+            </div>
+
+            <button type="submit" class="btn-submit" id="submitBtn">
+                <i class="fas fa-paper-plane"></i> Enviar Reporte
+            </button>
+        </form>
+    </div>
+
+    <script>
+        // --- 1. CONFIGURACIÓN DE FIREBASE (Credenciales) ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyAPDR7dbQt8J94eZJ60kRPSfU11jVnIPxE",
+            authDomain: "levantamiento-de-tickets-d40c1.firebaseapp.com",
+            projectId: "levantamiento-de-tickets-d40c1",
+            storageBucket: "levantamiento-de-tickets-d40c1.firebasestorage.app",
+            messagingSenderId: "914730801884",
+            appId: "1:914730801884:web:c7ddec1f1d17caa27e7219",
+            measurementId: "G-RVMWWVTY62"
+        };
+
+        // Inicializamos Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore(); // Variable para interactuar con la base de datos
+
+        // --- 2. LÓGICA DEL FORMULARIO ---
+        document.getElementById('reportForm').addEventListener('submit', async function(e) {
+            e.preventDefault(); // Evita que la página se recargue al enviar
+
+            const btn = document.getElementById('submitBtn');
+            const successMsg = document.getElementById('success-msg');
+            
+            // Efecto visual: Cambia texto del botón y lo deshabilita para evitar doble envío
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
+            btn.disabled = true;
+
+            // PREPARACIÓN DE DATOS: Recolectamos lo que escribió el usuario
+            const reporteData = {
+                departamento: document.getElementById('departamento').value,
+                problema: document.getElementById('problema').value,
+                hora_inicio: document.getElementById('hora_inicio').value,
+                hora_fin: "--",              // Valor inicial vacío para ser editado en el panel
+                tiempo_promedio: "--",       // Valor inicial vacío
+                que_se_atendio: "--",        // Valor inicial vacío
+                quien_atendio: document.getElementById('quien_atendio').value,
+                resuelto: "No",              // Marcado como pendiente por defecto
+                fecha_registro: firebase.firestore.FieldValue.serverTimestamp() // Fecha/Hora exacta del servidor
+            };
+
+            try {
+                // INTENTO DE GUARDADO: Agregamos el objeto a la colección "reportes"
+                await db.collection("reportes").add(reporteData);
+                
+                // Si sale bien: Mostramos el aviso de éxito
+                successMsg.style.display = 'block';
+                this.reset(); // Limpia todos los campos del formulario
+                
+                // Ocultamos el mensaje de éxito después de 4 segundos
+                setTimeout(() => { 
+                    successMsg.style.display = 'none'; 
+                }, 4000);
+
+            } catch (error) {
+                // Si hay un error (ej. internet): Se muestra en consola y avisa al usuario
+                console.error("Error Firebase: ", error);
+                alert("Hubo un error al guardar. Revisa tu conexión.");
+            } finally {
+                // Siempre regresamos el botón a su estado original al terminar
+                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar Reporte';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
